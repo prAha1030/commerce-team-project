@@ -1,9 +1,8 @@
-package com.commerceteam.controller;
+package com.commerceteam.admin.controller;
 
-import com.commerceteam.dto.AdminGetResponse;
-import com.commerceteam.dto.AdminUpdateRequest;
-import com.commerceteam.dto.AdminUpdateResponse;
-import com.commerceteam.service.AdminService;
+import com.commerceteam.admin.dto.*;
+import com.commerceteam.dto.*;
+import com.commerceteam.admin.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,4 +31,16 @@ public class AdminController {
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.update(adminId, request));
     }
+    
+    // 관리자 비밀번호 수정(비밀번호)
+    // 아이디, 비밀번호 인증 상태에서 비밀번호 수정
+    @PutMapping("/admins/{adminId}/password")
+    public ResponseEntity<AdminPasswordUpdateResponse> pwUpdate(
+            @PathVariable Long adminId,
+            @RequestBody AdminPasswordUpdateRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.pwUpdate(adminId, request));
+    }
+
+
 }
