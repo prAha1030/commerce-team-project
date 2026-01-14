@@ -31,14 +31,14 @@ public class Admin extends BaseEntity {
     private LocalDateTime approvedAt; // 승인일
 
 
-    public Admin(String name, String email, String password, String phoneNumber, AdminRole adminrole, AdminStatus adminstatus, LocalDateTime approvedAt) {
+    public Admin(String name, String email, String password, String phoneNumber,
+                 AdminRole adminrole) {
         this.name = name;
         this.email = email;
         this.password = password;
         this.phoneNumber = phoneNumber;
         this.adminRole = adminrole;
-        this.adminStatus = adminstatus.ACTIVATION;
-        this.approvedAt = approvedAt;
+        this.adminStatus = AdminStatus.ACTIVATION;
     }
 
     // 수정 : 이름, 이메일, 비밀번호

@@ -3,6 +3,8 @@ package com.commerceteam.admin.controller;
 import com.commerceteam.admin.dto.*;
 import com.commerceteam.dto.*;
 import com.commerceteam.admin.service.AdminService;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,37 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AdminController {
     private final AdminService adminService;
+// ================================================== //
+    // 회원가입
+    @PostMapping("/admins/signup")
+    public ResponseEntity<SaveAdminResponse> saveAdmin(
+            @Valid @RequestBody SaveAdminRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(adminService.save(request));
+    }
+
+    // 로그인
+    @PostMapping("/admins/login")
+    public ResponseEntity<Void> login(
+            @Valid @RequestBody LoginRequest request, HttpSession session) {
+        SessionAdmin sessionAdmin = adminService.login(request);
+        session.setAttribute("loginAdmin", sessionAdmin);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+    // 로그아웃
+    @PostMapping("/admins/logout")
+    public ResponseEntity<Void> logout(
+            @SessionAttribute(name = "loginAdmin", required = false) SessionAdmin sessionAdmin, HttpSession session) {
+        if (sessionAdmin == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        session.invalidate();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+// ============================================================ //
+
+    // 관리자
+
 
     // [관리자 상세 조회] : 특정 관리자의 상세 정보를 조회합니다.
     // `이름`, `이메일`, `전화번호`, `역할`, `상태`, `가입일`, `승인일`
@@ -31,16 +64,7 @@ public class AdminController {
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.update(adminId, request));
     }
-    
-    // 관리자 비밀번호 수정(비밀번호)
-    // 아이디, 비밀번호 인증 상태에서 비밀번호 수정
-    @PutMapping("/admins/{adminId}/password")
-    public ResponseEntity<AdminPasswordUpdateResponse> pwUpdate(
-            @PathVariable Long adminId,
-            @RequestBody AdminPasswordUpdateRequest request
-    ) {
-        return ResponseEntity.status(HttpStatus.OK).body(adminService.pwUpdate(adminId, request));
-    }
+
 
     // 관리자 삭제 : 특정 관리자를 탈퇴(삭제)시킵니다.
     @DeleteMapping("/admins/{adminId}")
@@ -51,5 +75,15 @@ public class AdminController {
     ) {
         adminService.delete(adminId, request);
         return ResponseEntity.noContent().build();
+    }
+
+    // 관리자 비밀번호 수정(비밀번호)
+    // 아이디, 비밀번호 인증 상태에서 비밀번호 수정
+    @PutMapping("/admins/{adminId}/password")
+    public ResponseEntity<AdminPasswordUpdateResponse> pwUpdate(
+            @PathVariable Long adminId,
+            @RequestBody AdminPasswordUpdateRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.pwUpdate(adminId, request));
     }
 }
