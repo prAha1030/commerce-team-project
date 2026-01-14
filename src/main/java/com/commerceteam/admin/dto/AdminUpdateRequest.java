@@ -1,4 +1,4 @@
-package com.commerceteam.dto;
+package com.commerceteam.admin.dto;
 
 import lombok.Getter;
 
