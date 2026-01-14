@@ -1,4 +1,4 @@
-package com.commerceteam.admin;
+package com.commerceteam;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
