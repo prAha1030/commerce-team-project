@@ -1,5 +1,6 @@
 package com.commerceteam.config;
 
+import com.commerceteam.common.ServiceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
