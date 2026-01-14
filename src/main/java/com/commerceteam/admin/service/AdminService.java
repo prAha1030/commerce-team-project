@@ -112,6 +112,18 @@ public class AdminService {
         );
     }
 
+    // 관리자 상태 변경
+    @Transactional
+    public AdminStatusUpdateResponse changeStatus(Long adminId, AdminStatusUpdateRequest request) {
+        Admin admin = adminRepository.findById(adminId).orElseThrow(
+                () -> new IllegalStateException("상태를 변경할 관리자가 없습니다.")
+        );
+        admin.changeStatus(request.getAdminStatus());
+        return new AdminStatusUpdateResponse(
+                admin.getId(),
+                admin.getAdminStatus()
+        );
+    }
 
 
 

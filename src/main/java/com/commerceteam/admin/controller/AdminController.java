@@ -84,6 +84,17 @@ public class AdminController {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.changeRole(adminId, request));
     }
 
+    // 관리자 상태 변경
+    @PutMapping("/admins/{adminId}/status")
+    public ResponseEntity<AdminStatusUpdateResponse> changeStatus(
+            @PathVariable Long adminId,
+            @RequestBody AdminStatusUpdateRequest request
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(adminService.changeStatus(adminId, request));
+    }
+
 
 
 
