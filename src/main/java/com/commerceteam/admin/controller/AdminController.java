@@ -1,7 +1,8 @@
 package com.commerceteam.admin.controller;
 
 import com.commerceteam.admin.dto.*;
-import com.commerceteam.dto.*;
+import com.commerceteam.admin.entity.Admin;
+import com.commerceteam.admin.entity.AdminRole;
 import com.commerceteam.admin.service.AdminService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AdminController {
     private final AdminService adminService;
+
 // ================================================== //
     // 회원가입
     @PostMapping("/admins/signup")
@@ -43,7 +45,14 @@ public class AdminController {
     }
 // ============================================================ //
 
-    // 관리자
+    // 관리자 리스트 조회
+
+
+
+
+
+
+
 
 
     // [관리자 상세 조회] : 특정 관리자의 상세 정보를 조회합니다.
@@ -64,6 +73,33 @@ public class AdminController {
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.update(adminId, request));
     }
+
+
+    // 관리자 역할 변경
+    @PutMapping("/admins/{adminId}/roles")
+    public ResponseEntity<AdminRoleUpdateResponse> changeRole(
+            @PathVariable Long adminId,
+            @RequestBody AdminRoleUpdateRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.changeRole(adminId, request));
+    }
+
+
+
+
+    // 관리자 승인/거부
+    //      관리자 승인
+
+
+
+
+
+    //      관리자 거부
+
+
+
+
+
 
 
     // 관리자 삭제 : 특정 관리자를 탈퇴(삭제)시킵니다.

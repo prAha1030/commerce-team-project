@@ -99,6 +99,22 @@ public class AdminService {
         );
     }
 
+    // 관리자 역할 변경
+    @Transactional
+    public AdminRoleUpdateResponse changeRole(Long adminId, AdminRoleUpdateRequest request) {
+        Admin admin = adminRepository.findById(adminId).orElseThrow(
+                () -> new IllegalStateException("역할을 변경할 관리자가 없습니다.")
+        );
+        admin.changeRole(request.getAdminRole());
+        return new AdminRoleUpdateResponse(
+                admin.getId(),
+                admin.getAdminRole()
+        );
+    }
+
+
+
+
     // 관리자 비밀번호 수정(이름, 이메일, 비밀번호)
     @Transactional
     public AdminPasswordUpdateResponse pwUpdate(Long adminId, AdminPasswordUpdateRequest request) {

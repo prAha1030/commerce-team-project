@@ -48,6 +48,12 @@ public class Admin extends BaseEntity {
         this.password = password;
     }
 
+    // 관리자 역할 변경
+    public void changeRole(AdminRole adminRole) {
+        this.adminRole = adminRole;
+    }
+
+
     // 비밀번호 수정
     public void pwUpdate(String password){
         this.password = password;
