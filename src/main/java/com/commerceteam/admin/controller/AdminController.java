@@ -69,7 +69,7 @@ public class AdminController {
     @PutMapping("/admins/{adminId}")
     public ResponseEntity<AdminUpdateResponse> update(
             @PathVariable Long adminId,
-            @RequestBody AdminUpdateRequest request
+            @Valid @RequestBody AdminUpdateRequest request
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.update(adminId, request));
     }
@@ -79,16 +79,16 @@ public class AdminController {
     @PutMapping("/admins/{adminId}/roles")
     public ResponseEntity<AdminRoleUpdateResponse> changeRole(
             @PathVariable Long adminId,
-            @RequestBody AdminRoleUpdateRequest request
+            @Valid @RequestBody AdminRoleUpdateRequest request
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.changeRole(adminId, request));
     }
 
     // 관리자 상태 변경
-    @PutMapping("/admins/{adminId}/status")
+    @PutMapping("/admins/{adminId}/statuses")
     public ResponseEntity<AdminStatusUpdateResponse> changeStatus(
             @PathVariable Long adminId,
-            @RequestBody AdminStatusUpdateRequest request
+            @Valid @RequestBody AdminStatusUpdateRequest request
     ) {
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -100,13 +100,44 @@ public class AdminController {
 
     // 관리자 승인/거부
     //      관리자 승인
-
-
-
-
+    @PutMapping("/admins/{adminId}/approve")
+    public ResponseEntity<AdminApproveResponse> approve(
+            @PathVariable Long adminId,
+            @SessionAttribute(name = "loginAdmin", required = false) SessionAdmin loginAdmin
+    ) {
+        // 로그인 안 함
+        if (loginAdmin == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+    
+        // 일반관리자(RUN, CS)는 권한 없음
+        if (loginAdmin.getAdminRole() != AdminRole.SUPER) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(null); // "접근 권한이 없습니다"
+        }
+    
+        return ResponseEntity.ok(adminService.approve(adminId));
+    }
 
     //      관리자 거부
+    @PutMapping("/admins/{adminId}/rejects")
+    public ResponseEntity<AdminRejectResponse> reject(
+            @PathVariable Long adminId,
+            @Valid @RequestBody AdminRejectRequest request,
+            @SessionAttribute(name = "loginAdmin", required = false) SessionAdmin loginAdmin
+    ) {
+        // 로그인 안 함
+        if (loginAdmin == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
+        // 일반 관리자(RUN, CS)는 거부 권한 없음
+        if (loginAdmin.getAdminRole() != AdminRole.SUPER) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        return ResponseEntity.ok(adminService.reject(adminId, request));
+    }
 
 
 
@@ -114,11 +145,11 @@ public class AdminController {
 
 
     // 관리자 삭제 : 특정 관리자를 탈퇴(삭제)시킵니다.
-    @DeleteMapping("/admins/{adminId}")
+    @DeleteMapping("/admins/{adminId}/deletes")
     public ResponseEntity<Void> delete(
             @PathVariable Long adminId,
             // 슈퍼 관리자 인증(비밀번호) 후 삭제
-            @RequestBody AdminDeleteRequest request
+            @Valid @RequestBody AdminDeleteRequest request
     ) {
         adminService.delete(adminId, request);
         return ResponseEntity.noContent().build();
@@ -129,7 +160,7 @@ public class AdminController {
     @PutMapping("/admins/{adminId}/password")
     public ResponseEntity<AdminPasswordUpdateResponse> pwUpdate(
             @PathVariable Long adminId,
-            @RequestBody AdminPasswordUpdateRequest request
+            @Valid @RequestBody AdminPasswordUpdateRequest request
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.pwUpdate(adminId, request));
     }
