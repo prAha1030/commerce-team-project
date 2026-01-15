@@ -18,20 +18,24 @@ public class Admin extends BaseEntity {
 
     // `이름`, `이메일`, '전화번호', `전화번호`, `역할`, `상태`, '승인일'
     // `가입일(createdAt)` << BaseEntit
-    @Column(nullable = false)
+    @Column(nullable = false)   // 공백 금지
     private String name;
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true) // 중복 체크
     private String email;
     @Column(nullable = false)
     private String password;
     @Column(nullable = false)
     private String phoneNumber;
+    
+    @Enumerated(EnumType.STRING)    // Enum 타입 저장 시 문자열 그대로 저장
     private AdminRole adminRole;
+    @Enumerated(EnumType.STRING)
     private AdminStatus adminStatus;
+    
     private LocalDateTime approvedAt; // 승인일
 
-    private  LocalDateTime rejectedAt;
-    private String rejectReason;
+    private  LocalDateTime rejectedAt;  // 거부 일시
+    private String rejectReason;    // 거부 사유
 
 
     public Admin(String name, String email, String password, String phoneNumber,

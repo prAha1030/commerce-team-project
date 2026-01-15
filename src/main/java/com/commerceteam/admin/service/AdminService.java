@@ -7,8 +7,14 @@ import com.commerceteam.admin.repository.AdminRepository;
 import com.commerceteam.config.PasswordEncoder;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -68,13 +74,38 @@ public class AdminService {
     }
 
     // 관리자 리스트 조회(쿼리 파라미터 사용)
+    @Transactional(readOnly = true)
+    public AdminListResponse findAdmins(AdminListRequest request) {
 
+        Sort sort = request.getDirection().equalsIgnoreCase("asc")
+                ? Sort.by(request.getSortBy()).ascending()
+                : Sort.by(request.getSortBy()).descending();
 
+        Pageable pageable = PageRequest.of(
+                request.getPage() - 1,
+                request.getSize(),
+                sort
+        );
 
+        Page<Admin> page = adminRepository.findAdminList(
+                request.getKeyword(),
+                request.getAdminRole(),
+                request.getAdminStatus(),
+                pageable
+        );
 
+        List<AdminListItemResponse> admins = page.getContent().stream()
+                .map(AdminListItemResponse::new)
+                .toList();
 
-
-
+        return new AdminListResponse(
+                admins,
+                page.getNumber() + 1,
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages()
+        );
+    }
 
     // 관리자 상세 조회
     // `이름`, `이메일`, `전화번호`, `역할`, `상태`, `가입일`, `승인일`
@@ -142,7 +173,7 @@ public class AdminService {
         Admin admin = adminRepository.findById(adminId)
                 .orElseThrow(() -> new IllegalStateException("승인할 관리자가 없습니다."));
 
-        admin.approve();
+        admin.approve();    // 얘가 문제야...
 
         return new AdminApproveResponse(
                 admin.getId(),
@@ -150,7 +181,6 @@ public class AdminService {
                 admin.getApprovedAt()
         );
     }
-
 
     // 관리자 거부
     @Transactional
@@ -167,9 +197,6 @@ public class AdminService {
                 admin.getRejectedAt()
         );
     }
-
-
-
 
     // 관리자 삭제 : 특정 관리자를 탈퇴(삭제)시킵니다.
     @Transactional

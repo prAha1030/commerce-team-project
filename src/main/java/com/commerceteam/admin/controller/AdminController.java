@@ -46,11 +46,13 @@ public class AdminController {
 // ============================================================ //
 
     // 관리자 리스트 조회
-
-
-
-
-
+    // @RequestParam List<> 요런 형식으로 받아야 함
+    @GetMapping("/admins")
+    public ResponseEntity<AdminListResponse> getAdmins(
+            AdminListRequest request
+    ) {
+        return ResponseEntity.ok(adminService.findAdmins(request));
+    }
 
 
 
